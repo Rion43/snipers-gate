@@ -1,0 +1,9 @@
+{
+  "name": "SNIPER'S GATE",
+  "short_name": "Sniper's Gate",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0d1014",
+  "theme_color": "#0d1014"
+}

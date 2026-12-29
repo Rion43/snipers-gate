@@ -1,0 +1,221 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100dvw;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #121518;
+  color: #f8fafc;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
+}
+
+canvas {
+  display: block;
+  touch-action: none;
+}
+
+button,
+a,
+input[type='range'] {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+}
+
+.glass-panel {
+  background: rgba(14, 17, 22, 0.64);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 220, 160, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.glass-btn {
+  background: rgba(18, 22, 28, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 220, 160, 0.22);
+  color: #f8fafc;
+  font-family: 'Inter', system-ui, sans-serif;
+  transition: transform 0.08s ease, background 0.12s ease, border-color 0.12s ease;
+  cursor: pointer;
+  touch-action: none;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+}
+
+.glass-btn:active {
+  transform: scale(0.92);
+}
+
+.tac-mode-row:hover {
+  background: rgba(24, 30, 38, 0.88) !important;
+  transform: translateX(6px);
+}
+
+@keyframes pulseBlood {
+  0%, 100% {
+    opacity: 0.38;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+.blood-vignette {
+  animation: pulseBlood 0.95s ease-in-out infinite;
+}
+
+@keyframes slowMoPulse {
+  0%, 100% {
+    letter-spacing: 0.28em;
+    opacity: 0.9;
+  }
+  50% {
+    letter-spacing: 0.36em;
+    opacity: 1;
+  }
+}
+
+.slowmo-banner {
+  animation: slowMoPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes lensFogBreath {
+  0%, 100% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.48;
+  }
+}
+
+.lens-fog-overlay {
+  animation: lensFogBreath 9.5s ease-in-out infinite;
+}
+
+@keyframes lensDropSlide {
+  0% {
+    transform: translateY(-20px) scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.36;
+  }
+  82% {
+    opacity: 0.28;
+  }
+  100% {
+    transform: translateY(105vh) scale(1.05);
+    opacity: 0;
+  }
+}
+
+.lens-drop {
+  position: fixed;
+  top: 0;
+  border-radius: 50% 50% 48% 48%;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.72), rgba(185, 210, 232, 0.18) 65%, rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  filter: blur(0.4px);
+  animation-name: lensDropSlide;
+  animation-timing-function: ease-in;
+  animation-iteration-count: infinite;
+}
+
+/* Smooth Choreographed Chaos UI Animations */
+@keyframes countPop {
+  0% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(0.95);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.chaos-count-pop {
+  animation: countPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes heroRevealSpring {
+  0% {
+    transform: scale(0.42) translateY(20px);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.06) translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.chaos-hero-reveal {
+  animation: heroRevealSpring 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes dockSlideIn {
+  0% {
+    transform: translate(-18px, -10px) scale(0.88);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.chaos-dock-in {
+  animation: dockSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes glowSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.chaos-starburst {
+  animation: glowSpin 10s linear infinite;
+}
+
+@keyframes toastPopIn {
+  0% {
+    transform: translate(-50%, -14px) scale(0.92);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+.chaos-toast-pop {
+  animation: toastPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}

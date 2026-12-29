@@ -1,0 +1,35 @@
+# Project configuration for Claude Code Game Studios plugin
+project:
+  name: "Sniper's Gate"
+  genre: "3D Asymmetric Party & Tactical Action"
+  platforms:
+    - mobile-web-landscape
+    - desktop-web
+
+engine:
+  name: Web
+  framework: "React Three Fiber + Three.js + Rapier + Ecctrl + Vite + TypeScript"
+  code_root: src/
+  assets_root: public/
+  server_root: server/
+  build_cmd: "npm run build"
+  typecheck_cmd: "npx tsc --noEmit"
+  dev_url: "http://localhost:5173/"
+
+performance:
+  target_fps_mobile: 60
+  target_fps_desktop: 60
+  dpr_range: [1, 1.5]
+  instancing_required: true
+
+modes:
+  workflow: standard
+  qa_level: visual-verified
+
+testing:
+  strict:
+    logic: true
+    integration: true
+    visual: true
+    ui: true
+    config: false
