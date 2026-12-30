@@ -138,6 +138,7 @@ class SocketClient {
         hostId?: string;
       }) => {
         const store = useGameStore.getState();
+        if (store.mode !== 'multiplayer' || !store.roomCode) return;
         const syncedPartyMode: PartyMode = payload.partyMode || store.partyMode || 'sniper';
         const syncedMap: MapId = payload.mapId || store.selectedMap;
         const syncedChaos = typeof payload.chaosMode === 'boolean' ? payload.chaosMode : store.chaosMode;

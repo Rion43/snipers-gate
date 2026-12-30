@@ -36,9 +36,9 @@ export const SceneGraphics: React.FC = () => {
   const bloomIntensity = isBrightDaytime ? 0.52 : 0.65;
   const useLightMobilePP = IS_MOBILE && quality !== 'high';
 
-  // Low graphics mode: skip EffectComposer completely for max battery/FPS on older phones
-  // (<Canvas gl={{ toneMapping: THREE.ACESFilmicToneMapping }}> already handles ACES tone mapping natively)
-  if (quality === 'low') {
+  // Mobile & Low graphics: render directly via Three.js native hardware MSAA + ACESFilmicToneMapping!
+  // Eliminates iOS Safari WebGL2 EffectComposer FBO black-screen flashes completely while keeping razor-sharp Retina edges & 60 FPS!
+  if (quality === 'low' || IS_MOBILE) {
     return null;
   }
 

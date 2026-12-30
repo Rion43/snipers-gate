@@ -68,7 +68,8 @@ io.on('connection', (socket) => {
     currentRoom = null;
   };
 
-  socket.on('room:create', ({ name, characterId, mapId, chaosMode, partyMode }, cb) => {
+  socket.on('room:create', (payload, cb) => {
+    const { name, characterId, mapId, chaosMode, partyMode } = payload || {};
     leaveCurrentRoom();
     const code = generateRoomCode();
     const players = new Map();
@@ -92,7 +93,8 @@ io.on('connection', (socket) => {
     broadcastRoom(code);
   });
 
-  socket.on('room:setMode', ({ partyMode, mapId, chaosMode }) => {
+  socket.on('room:setMode', (payload) => {
+    const { partyMode, mapId, chaosMode } = payload || {};
     if (!currentRoom) return;
     const room = rooms.get(currentRoom);
     if (!room || room.hostId !== socket.id) return;
@@ -102,7 +104,8 @@ io.on('connection', (socket) => {
     broadcastRoom(currentRoom);
   });
 
-  socket.on('room:join', ({ roomCode, name, characterId }, cb) => {
+  socket.on('room:join', (payload, cb) => {
+    const { roomCode, name, characterId } = payload || {};
     const code = String(roomCode || '').toUpperCase().trim();
     const room = rooms.get(code);
     if (!room) {
@@ -228,14 +231,16 @@ io.on('connection', (socket) => {
     socket.to(currentRoom).emit('voice:pack', room.voicePack);
   });
 
-  socket.on('combat:hit', ({ targetId, hitZone }) => {
-    if (!currentRoom) return;
+  socket.on('combat:hit', (payload) => {
+    const { targetId, hitZone } = payload || {};
+    if (!currentRoom || !targetId) return;
     const room = rooms.get(currentRoom);
     const killer = room?.players.get(socket.id);
+    if (!killer || killer.role !== 'sniper') return;
     socket.to(currentRoom).emit('combat:hit', {
       targetId,
       hitZone,
-      killerName: killer?.name || 'SNIPER',
+      killerName: killer.name || 'SNIPER',
     });
   });
 

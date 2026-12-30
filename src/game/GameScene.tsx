@@ -36,9 +36,32 @@ function MenuOrbitCamera() {
   const phase = useGameStore((s) => s.phase);
   const partyMode = useGameStore((s) => s.partyMode);
   const selectedMap = useGameStore((s) => s.selectedMap);
+  const isThumbShot =
+    typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('thumbShot') === '1';
 
   useFrame(({ clock }) => {
     if (phase !== 'menu' && phase !== 'lobby') return;
+    if (isThumbShot && partyMode === 'sniper') {
+      const persp = camera as THREE.PerspectiveCamera;
+      if (persp.fov !== 48) {
+        persp.fov = 48;
+        persp.updateProjectionMatrix();
+      }
+      if (selectedMap === 'toyroom') {
+        camera.position.set(6.8, 3.3, 6.2);
+        camera.lookAt(-2.2, 1.5, -13.0);
+      } else if (selectedMap === 'kitchen') {
+        camera.position.set(6.4, 3.6, -13.2);
+        camera.lookAt(-1.8, 1.7, -23.5);
+      } else if (selectedMap === 'pool') {
+        camera.position.set(0, 5.2, 6.0);
+        camera.lookAt(0, 2.2, -26.0);
+      } else if (selectedMap === 'candy') {
+        camera.position.set(5.2, 3.8, -11.5);
+        camera.lookAt(-4.5, 2.6, -24.5);
+      }
+      return;
+    }
     const t = clock.elapsedTime * 0.18;
     if (partyMode === 'sumo') {
       camera.position.set(Math.sin(t) * 14, 12.5 + Math.sin(t * 0.6) * 0.8, Math.cos(t) * 14);
@@ -141,14 +164,17 @@ export const GameScene: React.FC = () => {
   }, [partyMode, selectedMap]);
   const timeScale = useGameStore((s) => s.timeScale);
 
-  // Crisp Retina-aware fixed DPR (no PerformanceMonitor flicker, razor-sharp edges on iPhone/Android & Desktop!)
+  // Crisp Retina-aware fixed DPR + preserveDrawingBuffer prevents iOS Safari 1-frame black WebGL compositor blinks!
   const nativeDpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
-  const stableDpr =
-    quality === 'low'
-      ? Math.min(nativeDpr, 1.25)
-      : quality === 'high'
-      ? Math.min(nativeDpr, 2.0)
-      : Math.min(nativeDpr, 1.75);
+  const stableDpr = IS_MOBILE
+    ? quality === 'low'
+      ? 1.15
+      : Math.min(nativeDpr, 1.5)
+    : quality === 'low'
+    ? 1.2
+    : quality === 'high'
+    ? Math.min(nativeDpr, 2.0)
+    : Math.min(nativeDpr, 1.6);
 
   const isPlaying = phase === 'playing' || phase === 'slowmo';
   const isInMatch = phase === 'intro' || isPlaying;
@@ -160,6 +186,7 @@ export const GameScene: React.FC = () => {
       camera={{ fov: 62, near: 0.1, far: 260, position: [14, 15, 40] }}
       gl={{
         antialias: true,
+        preserveDrawingBuffer: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.08,

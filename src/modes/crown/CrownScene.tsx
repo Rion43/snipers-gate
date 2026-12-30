@@ -1545,7 +1545,7 @@ export const CrownScene: React.FC = () => {
 
     if (game.mode === 'multiplayer' && game.isHost) {
       netSyncRef.current += dt;
-      if (netSyncRef.current >= 0.05) {
+      if (matchFinished || netSyncRef.current >= 0.05) {
         netSyncRef.current = 0;
         socketClient.sendPartySnapshot('crown', {
           fighters: nextFighters,

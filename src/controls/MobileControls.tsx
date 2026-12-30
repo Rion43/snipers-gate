@@ -577,9 +577,12 @@ export const MobileControls: React.FC = () => {
         const ang = Math.atan2(rawDy, rawDx);
         const dx = Math.cos(ang) * clamped;
         const dy = Math.sin(ang) * clamped;
-        const normX = dx / JOY_MAX_R;
-        const normY = -dy / JOY_MAX_R;
-        const sprinting = clamped / JOY_MAX_R >= 0.78;
+        // High-sensitivity mobile curve: reach 100% movement speed & sprint with half the thumb travel!
+        const effectiveR = JOY_MAX_R * 0.52;
+        const magNorm = Math.min(1, dist / effectiveR);
+        const normX = dist > 2 ? Math.cos(ang) * magNorm : 0;
+        const normY = dist > 2 ? -Math.sin(ang) * magNorm : 0;
+        const sprinting = magNorm >= 0.72;
 
         inputState.moveX = normX;
         inputState.moveY = normY;

@@ -20,6 +20,8 @@ export const ChaosAbilityHUD: React.FC = () => {
   const abilityReadyFlash = useGameStore((s) => s.abilityReadyFlash);
   const sniperBlindedUntil = useGameStore((s) => s.sniperBlindedUntil);
   const chaosToast = useGameStore((s) => s.chaosToast);
+  // Subscribe to timeLeft so Flashbang whiteout opacity fades smoothly every tick instead of sticking at 98%
+  useGameStore((s) => s.timeLeft);
 
   const lastReadyRef = useRef(0);
 

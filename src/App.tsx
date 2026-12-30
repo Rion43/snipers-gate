@@ -156,6 +156,8 @@ export function App() {
     }
   }, []);
 
+  const hideUI = typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('hideUI') === '1';
+
   return (
     <div
       style={{
@@ -168,21 +170,25 @@ export function App() {
       }}
     >
       <GameScene />
-      {/* Pure-DOM HUD layer (zIndex: 25 ABOVE MobileControls' zIndex: 16 joystick/look zones so YUMRUK/ATIL/ÖZELLİK/MENÜ buttons NEVER get swallowed!) */}
-      <div style={{ position: 'fixed', inset: 0, zIndex: 25, pointerEvents: 'none', zoom: hudScale }}>
-        <HUD />
-        <SumoHUD />
-        <ColorDropHUD />
-        <CrownHUD />
-        <IntroOverlay />
-      </div>
-      <MobileControls />
-      <MainMenu />
-      <CustomizeModal />
-      <VoiceStudioModal />
-      <LoadingOverlay />
-      <WelcomeNameModal />
-      <LandscapeLock />
+      {!hideUI && (
+        <>
+          {/* Pure-DOM HUD layer (zIndex: 25 ABOVE MobileControls' zIndex: 16 joystick/look zones so YUMRUK/ATIL/ÖZELLİK/MENÜ buttons NEVER get swallowed!) */}
+          <div style={{ position: 'fixed', inset: 0, zIndex: 25, pointerEvents: 'none', zoom: hudScale }}>
+            <HUD />
+            <SumoHUD />
+            <ColorDropHUD />
+            <CrownHUD />
+            <IntroOverlay />
+          </div>
+          <MobileControls />
+          <MainMenu />
+          <CustomizeModal />
+          <VoiceStudioModal />
+          <LoadingOverlay />
+          <WelcomeNameModal />
+          <LandscapeLock />
+        </>
+      )}
     </div>
   );
 }

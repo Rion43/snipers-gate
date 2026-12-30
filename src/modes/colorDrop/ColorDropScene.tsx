@@ -419,6 +419,21 @@ export const ColorDropScene: React.FC = () => {
         if (cd.round >= cd.totalRounds) {
           useColorDropStore.setState({ matchFinished: true, roundPauseUntil: 0 });
           useGameStore.setState({ phase: 'ended' });
+          if (game.mode === 'multiplayer' && game.isHost) {
+            socketClient.sendPartySnapshot('colorDrop', {
+              players: cd.players,
+              tiles: cd.tiles,
+              target: cd.target,
+              wave: cd.wave,
+              wavePhase: cd.wavePhase,
+              waveTimeLeft: cd.waveTimeLeft,
+              round: cd.round,
+              totalRounds: cd.totalRounds,
+              roundPauseUntil: 0,
+              roundCountdownUntil: 0,
+              matchFinished: true,
+            });
+          }
           audioManager.playVoiceEvent('victory', 'victory');
           emitParticleBurst([0, 3, 0], 'confetti');
         } else {
@@ -643,12 +658,13 @@ export const ColorDropScene: React.FC = () => {
       if (keysRef.current['KeyW'] || keysRef.current['ArrowUp']) mz -= 1;
       if (keysRef.current['KeyS'] || keysRef.current['ArrowDown']) mz += 1;
       const len = Math.hypot(mx, mz);
-      const speed = local.glitchedUntil > now ? 4.8 : 7.8;
+      const speed = local.glitchedUntil > now ? 4.6 : 7.8;
       if (len > 0.08) {
         mx /= len;
         mz /= len;
-        local.vx += mx * 38 * dt;
-        local.vz += mz * 38 * dt;
+        const accel = local.glitchedUntil > now ? 52 : 88;
+        local.vx += mx * accel * dt;
+        local.vz += mz * accel * dt;
         const ty = Math.atan2(mx, mz);
         const diff = Math.atan2(Math.sin(ty - local.yaw), Math.cos(ty - local.yaw));
         local.yaw += diff * (1 - Math.exp(-15 * dt));

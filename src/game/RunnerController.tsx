@@ -26,6 +26,12 @@ const KEYBOARD_MAP = [
   { name: 'run', keys: ['ShiftLeft', 'ShiftRight'] },
 ];
 
+const LocalRunnerAvatar: React.FC = () => {
+  const runner = useGameStore((s) => s.runners.local);
+  if (!runner) return null;
+  return <RunnerAvatar runner={runner} />;
+};
+
 export const RunnerController: React.FC = () => {
   const { camera } = useThree();
   const ecctrlRef = useRef<CustomEcctrlRigidBody>(null);
@@ -41,7 +47,13 @@ export const RunnerController: React.FC = () => {
   const freezeTimer = useGameStore((s) => s.freezeTimer);
   const selectedMap = useGameStore((s) => s.selectedMap);
   const matchId = useGameStore((s) => s.matchId);
-  const localRunner = useGameStore((s) => s.runners.local);
+  const sensitivity = useGameStore((s) => s.settings.sensitivity);
+  // Subscribe ONLY to scalar fields (NEVER s.runners.local!) so 18Hz position sync does NOT re-render <Ecctrl> and reset canJump!
+  const hasLocalRunner = useGameStore((s) => Boolean(s.runners.local));
+  const localAlive = useGameStore((s) => s.runners.local?.alive ?? false);
+  const localEscaped = useGameStore((s) => s.runners.local?.escaped ?? false);
+  const localSugarUntil = useGameStore((s) => s.runners.local?.sugarUntil ?? 0);
+  const localFrozenUntil = useGameStore((s) => s.runners.local?.frozenUntil ?? 0);
   const playDeadGraceUntilRef = useRef(0);
   const mapBounds = getMapBounds(selectedMap);
 
@@ -52,8 +64,8 @@ export const RunnerController: React.FC = () => {
 
   // Dynamic movement speeds by stance, wounded state, and Sugar Rush (+75% turbo!)
   const isWounded = hp === 1;
-  const isSugar = Boolean(localRunner?.sugarUntil && localRunner.sugarUntil > performance.now());
-  const isFrozen = Boolean(localRunner?.frozenUntil && localRunner.frozenUntil > performance.now());
+  const isSugar = Boolean(localSugarUntil && localSugarUntil > performance.now());
+  const isFrozen = Boolean(localFrozenUntil && localFrozenUntil > performance.now());
   const maxVelLimit = useMemo(() => {
     // 18% balanced speed reduction + fair wounded recovery (0.72x) & Sugar Rush (+75% turbo, capped at 12 m/s)
     const base = (stance === 'prone' ? 2.2 : stance === 'crouch' ? 4.1 : 6.2) * 0.82;
@@ -372,7 +384,7 @@ export const RunnerController: React.FC = () => {
     [selectedMap, matchId, mapBounds.runnerSpawnZ]
   );
 
-  if (!localRunner) return null;
+  if (!hasLocalRunner) return null;
 
   // Keep Ecctrl's Rapier capsule dimensions CONSTANT so toggling Crouch/Prone NEVER recreates the collider or causes floor bouncing!
   // floatHeight MUST stay >= 0.30 with springK=2.4 so gravity doesn't press the capsule into the friction=1 ground!
@@ -391,6 +403,9 @@ export const RunnerController: React.FC = () => {
         camInitDis={-4.6}
         camMaxDis={-6.5}
         camMinDis={-2.2}
+        camUpLimit={1.15}
+        camLowLimit={-0.35}
+        camMoveSpeed={sensitivity}
         camTargetPos={camTargetPos}
         camCollision={true}
         camListenerTarget="domElement"
@@ -399,15 +414,19 @@ export const RunnerController: React.FC = () => {
         floatHeight={floatHeight}
         springK={2.4}
         dampingC={0.16}
+        dragDampingC={0.44}
+        accDeltaTime={4}
+        turnSpeed={24}
+        airDragMultiplier={0.42}
         autoBalance={false}
         maxVelLimit={maxVelLimit}
         sprintMult={sprintMult}
         jumpVel={stance === 'prone' ? 0 : isWounded ? 3.2 : 5.2}
         disableFollowCam={phase !== 'playing' && phase !== 'slowmo'}
-        disableControl={phase !== 'playing' || freezeTimer > 0 || isFrozen || !localRunner.alive || localRunner.escaped}
+        disableControl={phase !== 'playing' || freezeTimer > 0 || isFrozen || !localAlive || localEscaped}
       >
         <group ref={avatarGroupRef} position={[0, -1.03, 0]}>
-          <RunnerAvatar runner={localRunner} />
+          <LocalRunnerAvatar />
         </group>
       </Ecctrl>
     </KeyboardControls>

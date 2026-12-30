@@ -401,27 +401,9 @@ export const SumoScene: React.FC = () => {
       return;
     }
 
-    // Between-round pause
-    if (sumo.roundPauseUntil > 0) {
-      if (now >= sumo.roundPauseUntil) {
-        if (sumo.round >= sumo.totalRounds) {
-          useSumoStore.setState({ matchFinished: true, roundPauseUntil: 0 });
-          useGameStore.setState({ phase: 'ended' });
-          audioManager.playVoiceEvent('victory', 'victory');
-          emitParticleBurst([0, 3, 0], 'confetti');
-        } else {
-          camRigRef.current?.reset(0, 0, 5.4, 0, 0.28);
-          announcedStartRef.current = false;
-          lastCountdownSecRef.current = 4;
-          sumo.startNextRound();
-        }
-      }
-      return;
-    }
-
     const camRig = camRigRef.current!;
 
-    // Multiplayer Guest Path: update own TPS camera, step visual crumble to host elapsed time, send local inputs at 20Hz!
+    // Multiplayer Guest Path MUST run before roundPauseUntil so Host clock skew never freezes Guests!
     if (game.mode === 'multiplayer' && !game.isHost) {
       if (inputState.lookDeltaX !== 0 || inputState.lookDeltaY !== 0) {
         camRig.applyLookDelta(inputState.lookDeltaX, inputState.lookDeltaY, game.settings.sensitivity);
@@ -458,6 +440,37 @@ export const SumoScene: React.FC = () => {
         sumoInputs.jumpRequested = false;
         inputState.jumpRequested = false;
         sumoInputs.abilityRequested = false;
+      }
+      return;
+    }
+
+    // Between-round pause (Host / Solo only)
+    if (sumo.roundPauseUntil > 0) {
+      if (now >= sumo.roundPauseUntil) {
+        if (sumo.round >= sumo.totalRounds) {
+          useSumoStore.setState({ matchFinished: true, roundPauseUntil: 0 });
+          useGameStore.setState({ phase: 'ended' });
+          if (game.mode === 'multiplayer' && game.isHost) {
+            socketClient.sendPartySnapshot('sumo', {
+              fighters: sumo.fighters,
+              icePatches: sumo.icePatches,
+              round: sumo.round,
+              totalRounds: sumo.totalRounds,
+              crumbleSeed: crumblingArena.currentSeed,
+              roundElapsed: sumo.roundElapsed,
+              roundPauseUntil: 0,
+              roundCountdownUntil: 0,
+              matchFinished: true,
+            });
+          }
+          audioManager.playVoiceEvent('victory', 'victory');
+          emitParticleBurst([0, 3, 0], 'confetti');
+        } else {
+          camRigRef.current?.reset(0, 0, 5.4, 0, 0.28);
+          announcedStartRef.current = false;
+          lastCountdownSecRef.current = 4;
+          sumo.startNextRound();
+        }
       }
       return;
     }

@@ -27,8 +27,8 @@ export const LoadingOverlay: React.FC = () => {
     }
   }, [matchId]);
 
-  // Strictly NEVER show in Main Menu or Lobby!
-  if (phase === 'menu' || phase === 'lobby') return null;
+  // Strictly NEVER show in Main Menu, Lobby, OR during active gameplay (prevents mid-match dark flash blinks!)
+  if (phase !== 'intro') return null;
 
   const show = active || startingMatch;
   if (!show) return null;
